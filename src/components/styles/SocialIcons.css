@@ -17,8 +17,10 @@
   z-index: 999;
   padding: 10px;
 }
+.social-icons {
+  transition: color 0.2s ease;
+}
 .social-icons:hover {
-  transition: 0.3s;
   color: var(--backgroundColor);
 }
 .social-icons a:hover {
@@ -58,7 +60,7 @@
   font-weight: 600;
   color: #5e5e5e;
   cursor: pointer;
-  transition: 0.5s;
+  transition: color 0.2s ease;
   transform-origin: left bottom;
   transform: translateX(100%) rotateZ(-90deg);
 }

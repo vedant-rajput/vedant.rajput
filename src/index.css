@@ -40,6 +40,7 @@ body {
 a {
   color: inherit;
   text-decoration: inherit;
+  transition: color 0.2s ease;
 }
 
 a:hover {
@@ -48,7 +49,7 @@ a:hover {
 
 main {
   opacity: 1;
-  transition: 0.3s;
+  transition: opacity 0.3s ease;
 }
 
 .main-active {
