@@ -249,9 +249,10 @@
   white-space: nowrap;
   color: rgba(234, 229, 236, 0.86);
 
-  background: rgba(255, 255, 255, 0.055);
-  -webkit-backdrop-filter: blur(14px) saturate(180%);
-  backdrop-filter: blur(14px) saturate(180%);
+  /* No backdrop-filter here on purpose: ~30 chips re-sampling their backdrop
+     every scrolled frame (the section moves via transform) tanks the frame
+     rate. The hairline + inset shadows keep the glass look. */
+  background: rgba(255, 255, 255, 0.065);
 
   box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.28),
     inset 0 -1px 0.5px rgba(0, 0, 0, 0.3),
@@ -300,13 +301,6 @@
   }
 }
 
-@supports not (
-  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
-) {
-  .what-tags {
-    background: rgba(20, 27, 40, 0.9);
-  }
-}
 @media only screen and (max-width: 1600px) {
   .what-box h2 {
     margin-right: 18%;
@@ -461,5 +455,187 @@
   .what-box h2 {
     font-size: 7rem;
     line-height: 6.8rem;
+  }
+}
+
+/* ── CRT terminal screens ── */
+.terminal {
+  --termGreen: #3dff72;
+  --termFont: "SFMono-Regular", ui-monospace, "Cascadia Mono", Menlo, Consolas,
+    monospace;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border: 1px solid rgba(94, 234, 212, 0.18);
+  border-radius: 10px;
+  overflow: hidden;
+  background: radial-gradient(
+    120% 130% at 50% 15%,
+    #0a1410 0%,
+    #050a08 55%,
+    #030605 100%
+  );
+  box-shadow: inset 0 0 45px rgba(0, 0, 0, 0.55),
+    0 0 18px rgba(61, 255, 114, 0.05);
+}
+
+/* static scanlines — a single cheap layer, no animation */
+.terminal::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.028) 0 1px,
+    transparent 1px 3px
+  );
+}
+
+.terminal-bar {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 8px;
+  padding: 8px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.terminal-led {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--termGreen);
+  box-shadow: 0 0 6px rgba(61, 255, 114, 0.8);
+}
+
+.terminal-bar-title {
+  font-family: var(--termFont);
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  color: rgba(234, 229, 236, 0.5);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.terminal-screen {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.terminal-boot-btn {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  margin: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 18px 20px;
+  text-align: left;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.terminal-boot-btn:focus-visible {
+  outline: 1px dashed rgba(61, 255, 114, 0.6);
+  outline-offset: -6px;
+}
+
+.terminal-prompt {
+  font-family: var(--termFont);
+  font-size: 14px;
+  letter-spacing: 0.5px;
+  color: var(--termGreen);
+  text-shadow: 0 0 6px rgba(61, 255, 114, 0.55), 0 0 20px rgba(61, 255, 114, 0.25);
+}
+
+.terminal-cursor {
+  display: inline-block;
+  width: 8px;
+  height: 15px;
+  margin-left: 3px;
+  margin-bottom: -2px;
+  background: var(--termGreen);
+  box-shadow: 0 0 8px rgba(61, 255, 114, 0.8);
+  animation: termBlink 1.1s steps(2, start) infinite;
+}
+
+@keyframes termBlink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.terminal-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 18px 20px;
+}
+
+.terminal-line {
+  font-family: var(--termFont);
+  font-size: 13px;
+  color: rgba(61, 255, 114, 0.85);
+  text-shadow: 0 0 6px rgba(61, 255, 114, 0.35);
+  opacity: 0;
+  animation: termLineIn 40ms 1 forwards;
+}
+
+.terminal-line:nth-child(2) {
+  animation-delay: 280ms;
+}
+
+.terminal-line:nth-child(3) {
+  animation-delay: 580ms;
+}
+
+@keyframes termLineIn {
+  to {
+    opacity: 1;
+  }
+}
+
+/* content flickers on like a CRT warming up (reuses whatFlicker) */
+.terminal-loaded-content {
+  padding: 16px 20px 20px;
+  opacity: 0;
+  animation: whatFlicker 0.45s 1 forwards;
+}
+
+.terminal h3 {
+  font-size: 24px;
+}
+
+@media only screen and (max-width: 550px) {
+  .terminal-boot-btn,
+  .terminal-lines {
+    padding: 14px;
+  }
+  .terminal-loaded-content {
+    padding: 12px 14px 14px;
+  }
+  .terminal h3 {
+    font-size: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .terminal-cursor {
+    animation: none;
+  }
+  .terminal-line {
+    animation-delay: 0ms !important;
+  }
+  .terminal-loaded-content {
+    animation: none;
+    opacity: 1;
   }
 }

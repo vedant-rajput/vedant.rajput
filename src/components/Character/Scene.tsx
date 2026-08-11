@@ -30,10 +30,12 @@ const Scene = () => {
 
     const renderer = new THREE.WebGLRenderer({
       alpha: true,
-      antialias: true,
+      // MSAA is invisible at 2x+ density but costs GPU time every frame.
+      antialias: window.devicePixelRatio < 2,
+      powerPreference: "high-performance",
     });
     renderer.setSize(container.width, container.height);
-    renderer.setPixelRatio(window.devicePixelRatio);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1;
     canvasContainer.appendChild(renderer.domElement);
@@ -145,9 +147,25 @@ const Scene = () => {
     };
     animate();
 
+    // Stop rendering once the character is scrolled out of view; the rAF
+    // loop otherwise keeps burning GPU behind the rest of the page.
+    let rendering = true;
+    const visibilityObserver = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && !rendering) {
+        rendering = true;
+        clock.getDelta();
+        animate();
+      } else if (!entry.isIntersecting && rendering) {
+        rendering = false;
+        cancelAnimationFrame(frameId);
+      }
+    });
+    visibilityObserver.observe(canvasContainer);
+
     return () => {
       disposed = true;
       progress.cancel();
+      visibilityObserver.disconnect();
       cancelAnimationFrame(frameId);
       clearTimeout(debounce);
       clearTimeout(resizeTimer);
