@@ -249,65 +249,109 @@
   }
 }
 
+/* ── Braille boot readout ── */
 .loaderGame-container {
-  width: 200px;
-  transition: 0.3s;
-  height: 100px;
-  overflow: hidden;
-  position: relative;
-  transform: scale(0.4);
-  transform-origin: top right;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 28px;
+  color: var(--backgroundColor);
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 20px;
+  transition: opacity 0.3s ease;
 }
 
 .loader-out .loaderGame-container {
   opacity: 0;
 }
 
-.loaderGame-in {
-  width: 1200px;
-  position: absolute;
-  overflow: hidden;
-  left: 0;
-  animation: loaderGame 7s linear infinite;
-}
-
-@keyframes loaderGame {
-  0% {
-    transform: translateX(0px);
-  }
-
-  100% {
-    transform: translateX(-300px);
-  }
-}
-
-.loaderGame-line {
-  float: left;
-  margin: 0px 20px;
-  margin-bottom: 40px;
-  position: relative;
-  width: 10px;
-  height: 60px;
-  background-color: #000;
+.braille-spinner {
   display: block;
+  height: 28px;
+  overflow: hidden;
+  color: #0d9488;
 }
 
-.loaderGame-line:nth-child(2n) {
-  margin-top: 40px;
-  margin-bottom: 0px;
+.braille-spinner-reel {
+  display: block;
+  animation: brailleSpin 0.8s steps(10) infinite;
 }
 
-.loaderGame-ball {
-  position: absolute;
-  left: 20%;
-  top: 0%;
+.braille-spinner-reel > span {
+  display: block;
   width: 15px;
-  height: 15px;
-  border-radius: 50%;
-  background-color: #2dd4bf;
-  animation: ball25 7s infinite;
-  transform: translateY(10px);
-  animation-timing-function: cubic-bezier(0.3, 1.18, 0.63, 1.28);
+  height: 28px;
+  line-height: 28px;
+  text-align: center;
+}
+
+@keyframes brailleSpin {
+  to {
+    transform: translateY(-100%);
+  }
+}
+
+.braille-stream {
+  display: block;
+  width: 156px;
+  overflow: hidden;
+  /* Fade both ends so glyphs dissolve in and out instead of popping at the
+     clip edge — the stream reads as endless rather than cropped. */
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 14%,
+    #000 86%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 14%,
+    #000 86%,
+    transparent
+  );
+}
+
+.braille-track {
+  display: flex;
+  width: max-content;
+  animation: brailleFlow 5s linear infinite;
+  will-change: transform;
+}
+
+/* Exactly one half-width per cycle, which is what makes the seam land on
+   matching content. Keep in step with GLYPHS_PER_HALF in Loading.tsx. */
+@keyframes brailleFlow {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.braille-half {
+  display: flex;
+  flex: 0 0 auto;
+}
+
+.braille-half > span {
+  flex: 0 0 13px;
+  height: 28px;
+  line-height: 28px;
+  text-align: center;
+  opacity: 0.9;
+}
+
+@media only screen and (max-width: 500px) {
+  .braille-stream {
+    width: 91px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .braille-spinner-reel,
+  .braille-track {
+    animation: none;
+  }
 }
 
 .loading-marquee {
@@ -337,40 +381,6 @@
   border-radius: 50px;
   left: 0px;
   transform: translate(-50%, -50%);
-}
-
-@keyframes ball25 {
-  0% {
-    transform: translateY(70px);
-  }
-
-  15% {
-    transform: translateY(10px);
-  }
-
-  30% {
-    transform: translateY(70px);
-  }
-
-  45% {
-    transform: translateY(10px);
-  }
-
-  67% {
-    transform: translateY(70px);
-  }
-
-  80% {
-    transform: translateY(10px);
-  }
-
-  90% {
-    transform: translateY(70px);
-  }
-
-  100% {
-    transform: translateY(70px);
-  }
 }
 
 @media only screen and (min-width: 1400px) {

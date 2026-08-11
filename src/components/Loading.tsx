@@ -4,6 +4,76 @@ import { useLoading } from "../context/loadingContext";
 
 import Marquee from "react-fast-marquee";
 
+const SPINNER_FRAMES = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
+const GLYPHS_PER_HALF = 22;
+
+// U+2800 is the blank cell and would punch holes in the stream, so the
+// random range starts one past it.
+const randomGlyph = () =>
+  String.fromCharCode(0x2800 + 1 + Math.floor(Math.random() * 255));
+
+const BrailleStream = () => {
+  const headRef = useRef<HTMLSpanElement>(null);
+  const tailRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const head = headRef.current;
+    const tail = tailRef.current;
+    if (!head || !tail) return;
+
+    const deal = (half: HTMLElement) => {
+      for (const cell of Array.from(half.children)) {
+        cell.textContent = randomGlyph();
+      }
+    };
+    deal(head);
+    deal(tail);
+
+    // The track loops by translating exactly one half-width, so the frame
+    // after the reset has to match the frame before it: promote the tail
+    // into the head, then deal the tail a fresh hand while it sits
+    // off-screen. That keeps the seam invisible while never repeating.
+    const onIteration = () => {
+      const headCells = Array.from(head.children);
+      const tailCells = Array.from(tail.children);
+      headCells.forEach((cell, index) => {
+        cell.textContent = tailCells[index].textContent;
+      });
+      deal(tail);
+    };
+
+    const track = head.parentElement;
+    track?.addEventListener("animationiteration", onIteration);
+    return () => track?.removeEventListener("animationiteration", onIteration);
+  }, []);
+
+  return (
+    <>
+      <span className="braille-spinner">
+        <span className="braille-spinner-reel">
+          {SPINNER_FRAMES.map((frame, index) => (
+            <span key={index}>{frame}</span>
+          ))}
+        </span>
+      </span>
+      <span className="braille-stream">
+        <span className="braille-track">
+          <span className="braille-half" ref={headRef}>
+            {Array.from({ length: GLYPHS_PER_HALF }, (_, index) => (
+              <span key={index} />
+            ))}
+          </span>
+          <span className="braille-half" ref={tailRef}>
+            {Array.from({ length: GLYPHS_PER_HALF }, (_, index) => (
+              <span key={index} />
+            ))}
+          </span>
+        </span>
+      </span>
+    </>
+  );
+};
+
 const Loading = ({ percent }: { percent: number }) => {
   const { setIsLoading } = useLoading();
   const [loaded, setLoaded] = useState(false);
@@ -50,13 +120,8 @@ const Loading = ({ percent }: { percent: number }) => {
           VR
         </a>
         <div className={`loaderGame ${clicked && "loader-out"}`}>
-          <div className="loaderGame-container">
-            <div className="loaderGame-in">
-              {[...Array(27)].map((_, index) => (
-                <div className="loaderGame-line" key={index}></div>
-              ))}
-            </div>
-            <div className="loaderGame-ball"></div>
+          <div className="loaderGame-container" aria-hidden="true">
+            <BrailleStream />
           </div>
         </div>
       </div>
