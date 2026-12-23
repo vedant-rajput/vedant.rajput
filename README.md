@@ -1,36 +1,42 @@
 # Vedant Rajput — Portfolio
 
-An interactive 3D portfolio for my work in AI & Machine Learning. Built with React,
-TypeScript and Three.js, with a WebGL character, scroll-driven GSAP choreography and a
-physics-based tech stack.
+My portfolio as an AI engineer. The page acts out the retrieval pipeline I build for a living:
+as you scroll, up to sixteen thousand particles go from scattered document fragments to pages, to
+chunks, to an embedding cloud, to the passages a question retrieves, to the answer.
 
-**AI & Machine Learning Engineer** · MSc Data Science & Analytics @ EPITA, Paris
-Seeking a 6-month AI & ML internship from July 2026.
+**AI Engineer · Machine Learning Engineer** — AI Engineer Intern at Proton Ventures, Rotterdam ·
+MSc Data Science & Analytics, EPITA. Available from March 2027.
 
 [vedantt.rajput@gmail.com](mailto:vedantt.rajput@gmail.com) ·
-[LinkedIn](https://www.linkedin.com/in/vedant-rajputt/) ·
+[LinkedIn](https://www.linkedin.com/in/vedantt-rajput/) ·
 [GitHub](https://github.com/vedant-rajput)
 
 ---
 
-## Features
+## What's on the page
 
-- **3D character** — a Draco-compressed GLB rendered in raw Three.js, with
-  head tracking that follows the cursor and idle/typing/blink animation blending
-- **Scroll choreography** — GSAP ScrollSmoother + ScrollTrigger timelines drive the camera,
-  character rotation and section reveals as you scroll
-- **Physics tech stack** — 42 rigid bodies in a Rapier scene, each sphere textured with a
-  tool I actually work in, reacting to the pointer
-- **Project carousel** — the research and engineering work, each linking to its repository
+- **Retrieval, drawn in particles.** One WebGL draw call. Every particle carries a position
+  for each formation (scatter, pages, chunks, cloud, answer, blueprint grid, email) and the
+  vertex shader blends between them as you scroll, each particle on its own slight delay.
+- **Ink zones.** Dark sections arrive as a circular wipe. Particles over the ink switch to the
+  paper colour pixel by pixel in the fragment shader, so they follow the wipe edge exactly.
+- **Case studies with scrubbed figures.** An OCR pass over an illustrated process drawing, a
+  25% counter, a cost bar that shrinks to the 12% of the old price that's left, a board of
+  security alerts closing.
+- **Every claim has a source.** Footnote markers point to a source list: the repositories,
+  the published paper, LinkedIn and the résumé.
+- **Restraint where it matters.** Reduced motion gets static formations and no intro; hover
+  effects only run on a real pointer; the real email address is always in the DOM.
 
 ## Tech stack
 
 | Area | Tools |
 | --- | --- |
 | Core | React 18, TypeScript 5, Vite 5 |
-| 3D | Three.js, react-three-fiber, drei, Rapier (physics), Draco, postprocessing |
-| Animation | GSAP — ScrollSmoother, ScrollTrigger, SplitText |
-| Styling | Plain CSS, per-component |
+| Graphics | Three.js, custom GLSL shaders (`src/gl/`) |
+| Motion | GSAP: ScrollTrigger, SplitText, ScrambleText, CustomEase. View Transitions for the project dialog |
+| Type | Bricolage Grotesque (variable), Geist, JetBrains Mono |
+| Styling | Plain CSS with design tokens (`src/styles/tokens.css`) |
 
 ## Getting started
 
@@ -44,7 +50,7 @@ npm run dev
 ```
 
 Then open <http://localhost:5173>. The dev server binds with `--host`, so it's also
-reachable from other devices on your network — handy for checking the mobile layout.
+reachable from other devices on your network, which helps for checking the mobile layout.
 
 | Script | Purpose |
 | --- | --- |
@@ -53,48 +59,30 @@ reachable from other devices on your network — handy for checking the mobile l
 | `npm run preview` | Serve the production build locally |
 | `npm run lint` | ESLint |
 
-> **First load takes a moment.** The loading screen waits on the 3D character to fetch
-> and compile its shaders. On a machine without GPU acceleration this can take a while.
-
 ## Deploying
 
-The site is a static Vite build — deploy `dist/` anywhere (Vercel, Netlify, GitHub
-Pages). `ScrollSmoother` and `SplitText` ship free with GSAP 3.13+, so no Club
-membership or plugin swap is needed.
+A static Vite build: deploy `dist/` anywhere (Vercel, Netlify, GitHub Pages). The GSAP
+plugins used here ship free with GSAP 3.13+.
 
-```bash
-npm run build   # outputs to dist/
-```
-
-CI (`.github/workflows/ci.yml`) runs lint + build on every push and pull request.
+CI (`.github/workflows/ci.yml`) runs lint and build on every push and pull request.
 
 ## Project structure
 
 ```text
-public/
-  draco/          Draco decoder for the compressed model
-  images/         Tech-stack sphere textures + project cards
-  models/         Character model (.glb) and HDR environment
 src/
-  components/     Sections — Landing, About, WhatIDo, Career, Work, TechStack, Contact
-    Character/    Three.js scene, lighting, animation and mouse utilities
-    styles/       Per-component CSS
-    utils/        GSAP scroll timelines, intro effects, text splitting
-  context/        Loading provider
-  data/           Project list, contact constants, bone name maps
-  lib/            ScrollSmoother instance store
+  components/   One file per section, plus the fixed layers (Backdrop, Intro, Nav, CursorLabel)
+  data/         All copy and facts (content.ts), skills and where they were used (skills.ts)
+  gl/           Particle field: formations, shaders, renderer
+  lib/          GSAP setup, motion helpers, the intro event bus
+  styles/       Tokens, base type and one stylesheet per area
 ```
 
 ## Credits
 
-Built on an open-source portfolio template, cloned from
-[shadhinnandi/Demo-portfolio](https://github.com/shadhinnandi/Demo-portfolio) and released
-under the MIT License, © **Rajesh Chityal** ([@raxx21](https://github.com/raxx21)) — whose
-copyright notice is retained in [LICENSE](LICENSE) as the licence requires.
-
-The 3D scene architecture and scroll choreography come from that template. All content,
-project work, tech-stack assets and copy are my own.
+Earlier versions of this site were built on an open-source template by Rajesh Chityal
+([@raxx21](https://github.com/raxx21)). This version is a ground-up rebuild; none of the
+template's code or assets remain.
 
 ## License
 
-Released under the [MIT License](LICENSE).
+See [LICENSE](LICENSE).

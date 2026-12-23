@@ -8,8 +8,7 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
-          three: ["three", "three-stdlib"],
-          rapier: ["@dimforge/rapier3d-compat"],
+          three: ["three"],
           gsap: ["gsap"],
         },
       },

@@ -1,22 +1,65 @@
-import "./styles/About.css";
+import { TIMELINE } from "../data/content";
+import Fn from "./Fn";
 
-const About = () => {
-  return (
-    <div className="about-section" id="about">
-      <div className="about-me">
-        <h3 className="title">About Me</h3>
-        <p className="para">
-          I'm a Data Science &amp; Analytics Master's student at EPITA in Paris,
-          where research questions turn into systems that actually ship. That path
-          runs from published deep learning research on MRI brain tumour
-          classification to end-to-end ML pipelines built with Python, TensorFlow
-          and AWS — and lately to RAG architectures, LLMs and NLP. I'm looking for
-          a 6-month AI &amp; Machine Learning internship starting July 2026, to
-          point research-driven analysis at production-scale problems.
-        </p>
+const LANGUAGES = [
+  { name: "English", level: "C2" },
+  { name: "French", level: "A2, improving" },
+  { name: "Hindi", level: "native" },
+  { name: "Marathi", level: "native" },
+  { name: "Telugu", level: "native" },
+];
+
+const About = () => (
+  <section id="about" className="about section" aria-labelledby="about-title">
+    <div className="wrap">
+      <div className="kicker mono">
+        <span>about</span>
+        <span className="rule" />
+        <span>Hyderabad, Paris, Rotterdam</span>
+      </div>
+      <h2 id="about-title" className="h2" data-reveal data-skew>
+        From Hyderabad to Rotterdam
+      </h2>
+
+      <div className="about-grid">
+        <div className="about-bio">
+          <p className="lede" data-reveal>
+            I started with research: a hybrid image classifier for brain MRI scans, published at a
+            conference in 2023.
+            <Fn n={4} /> Since then the work has moved from models to systems, toward AI that a
+            company can trust with its own documents.
+          </p>
+          <p className="body" data-reveal>
+            I'm finishing an MSc in Data Science &amp; Analytics at EPITA in Paris and working as an
+            AI engineer in Rotterdam. Outside work I play badminton, as an FFBAD-licensed player, and
+            football, which I've played at national level and captained at college.
+          </p>
+        </div>
+
+        <ol className="timeline" data-stagger>
+          {TIMELINE.map((t) => (
+            <li key={t.when + t.what}>
+              <span className="mono muted timeline-when">{t.when}</span>
+              <span className="timeline-what">{t.what}</span>
+              <span className="body timeline-where">{t.where}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <div className="about-langs">
+        <h3 className="mono muted">languages</h3>
+        <ul data-stagger>
+          {LANGUAGES.map((l) => (
+            <li key={l.name}>
+              <span className="about-lang">{l.name}</span>
+              <span className="mono muted">{l.level}</span>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
-  );
-};
+  </section>
+);
 
 export default About;

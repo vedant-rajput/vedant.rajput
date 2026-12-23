@@ -1,0 +1,42 @@
+/*
+  Design tokens. Every colour, font and easing on the site comes from here.
+  Direction: an engineering drawing. Paper, ink, one signal colour.
+*/
+:root {
+  /* Surfaces */
+  --paper: #f1eee7;
+  --paper-2: #e7e2d7;
+  --ink: #141414;
+  --ink-raised: #1d1c1a;
+
+  /* Text on paper */
+  --text: #141414;
+  --text-2: #3b3934; /* 9.8:1 on paper */
+  --line: rgba(20, 20, 20, 0.16);
+
+  /* Text on ink */
+  --on-ink: #f1eee7;
+  --on-ink-2: #a9a59b; /* 7.3:1 on ink */
+  --line-ink: rgba(241, 238, 231, 0.16);
+
+  /* Signal: marks, large type and fills. Small text on paper uses --signal-text. */
+  --signal: #ff4f00;
+  --signal-text: #b83800; /* 5.0:1 on paper */
+
+  /* Type */
+  --font-display: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Geist", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  /* Motion (from the animate skill's tables, nothing hand-rolled) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --dur-press: 160ms;
+  --dur-ui: 200ms;
+
+  /* Layout */
+  --nav-h: 64px;
+  --gutter: clamp(20px, 4vw, 56px);
+  --maxw: 1440px;
+  --radius: 14px;
+}
