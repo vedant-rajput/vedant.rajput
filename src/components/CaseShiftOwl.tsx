@@ -93,7 +93,7 @@ const CaseShiftOwl = () => {
   }, []);
 
   return (
-    <section className="case case-shiftowl section" ref={rootRef} aria-labelledby="so-title">
+    <section id="shift-owl" className="case case-shiftowl section" ref={rootRef} aria-labelledby="so-title">
       <div className="wrap">
         <div className="kicker mono">
           <span>case 02</span>

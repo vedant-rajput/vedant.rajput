@@ -41,7 +41,7 @@ const Hero = () => {
         if (reduced) return;
         ctx.add(() => {
           gsap.to(chars, { yPercent: 0, duration: 1.2, ease: "out", stagger: 0.045, delay: 0.1 });
-          gsap.to(rest, { opacity: 1, y: 0, duration: 1, ease: "out", stagger: 0.08, delay: 0.55 });
+          gsap.to(rest, { opacity: 1, y: 0, duration: 1, ease: "out", stagger: 0.06, delay: 0.3 });
         });
       });
     });
@@ -83,9 +83,17 @@ const Hero = () => {
           </div>
         </div>
         <div className="hero-foot mono muted" data-hero-in>
-          <span>fig. 01 &nbsp;fragments of documents, waiting for a question</span>
-          <span className="hero-scroll" aria-hidden="true">
-            scroll <span className="hero-scroll-line" />
+          <span>
+            fig. 01 &nbsp;fragments of documents, waiting for a question
+            <span className="fine-only">. Move the cursor over them to read them.</span>
+          </span>
+          <span className="hero-foot-end">
+            <a className="hero-skip" href="#work">
+              skip to the work
+            </a>
+            <span className="hero-scroll" aria-hidden="true">
+              scroll <span className="hero-scroll-line" />
+            </span>
           </span>
         </div>
       </div>

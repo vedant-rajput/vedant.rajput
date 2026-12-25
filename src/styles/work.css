@@ -639,6 +639,39 @@
   max-width: 30ch;
 }
 
+/* The photo itself is drawn by the particle field; the image is the fallback. */
+.about-portrait {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.portrait-slot {
+  position: relative;
+  width: min(100%, 360px);
+  aspect-ratio: 4 / 5;
+}
+
+.portrait-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--radius);
+  opacity: 0;
+}
+
+.no-gl .portrait-img {
+  opacity: 1;
+}
+
+.pcard-clip {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: calc(var(--radius) - 4px);
+}
+
 .timeline li {
   display: grid;
   grid-template-columns: 17ch 1fr;

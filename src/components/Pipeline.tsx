@@ -2,12 +2,26 @@ import { useLayoutEffect, useRef } from "react";
 import { gsap, ScrollTrigger } from "../lib/gsap";
 import { prefersReducedMotion } from "../lib/env";
 import { PIPELINE_STAGES } from "../data/content";
+import { trackEvent } from "../lib/track";
 import Fn from "./Fn";
 
 /*
-  Sticky for six screens. The particle field behind it (Backdrop) reads the same
-  scroll progress, so the stage named here is the formation on screen.
+  Sticky for four and a half screens. The particle field behind it (Backdrop) reads
+  the same scroll progress, so the stage named here is the formation on screen.
+  Each stage name is a button that scrolls straight to it.
 */
+
+/** Scroll position at which stage i is fully formed (see plateau in Backdrop). */
+const stageTop = (root: HTMLElement, i: number) => {
+  const top = root.getBoundingClientRect().top + window.scrollY;
+  return top + ((i + 0.85) / 5) * (root.offsetHeight - window.innerHeight);
+};
+
+const jumpTo = (i: number) => {
+  const root = document.getElementById("pipeline");
+  if (!root) return;
+  window.scrollTo({ top: stageTop(root, i), behavior: prefersReducedMotion() ? "auto" : "smooth" });
+};
 const Pipeline = () => {
   const rootRef = useRef<HTMLElement>(null);
   const barRef = useRef<HTMLSpanElement>(null);
@@ -40,7 +54,10 @@ const Pipeline = () => {
       trigger: root,
       start: "top top",
       end: "bottom bottom",
-      onUpdate: (self) => setActive(Math.min(4, Math.floor(self.progress * 5))),
+      onUpdate: (self) => {
+        setActive(Math.min(4, Math.floor(self.progress * 5)));
+        if (self.progress > 0.97) trackEvent("pipeline_completed", undefined, true);
+      },
     });
     const progress = gsap.fromTo(
       bar,
@@ -74,8 +91,10 @@ const Pipeline = () => {
             <ol className="stages">
               {PIPELINE_STAGES.map((s, i) => (
                 <li className="stage" key={s.name}>
-                  <span className="stage-n mono">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="stage-name mono">{s.name}</span>
+                  <button type="button" className="stage-btn" onClick={() => jumpTo(i)} aria-label={`Go to stage ${i + 1}, ${s.name}`}>
+                    <span className="stage-n mono">{String(i + 1).padStart(2, "0")}</span>
+                    <span className="stage-name mono">{s.name}</span>
+                  </button>
                 </li>
               ))}
             </ol>

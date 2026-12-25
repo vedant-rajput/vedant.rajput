@@ -59,6 +59,34 @@
   gap: 24px;
 }
 
+.hero-foot-end {
+  display: inline-flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.hero-skip {
+  color: inherit;
+  text-underline-offset: 4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hero-skip:hover {
+    color: var(--signal-text);
+  }
+}
+
+/* Hints for things only a mouse can do. */
+.fine-only {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .fine-only {
+    display: inline;
+  }
+}
+
 .hero-scroll {
   display: inline-flex;
   align-items: center;
@@ -112,10 +140,10 @@
   }
 }
 
-/* ---------- Pipeline: six screens tall, one sticky screen ---------- */
+/* ---------- Pipeline: four and a half screens tall, one sticky screen ---------- */
 .pipeline {
   position: relative;
-  height: 600vh;
+  height: 450vh;
 }
 
 .pipeline-sticky {
@@ -150,13 +178,31 @@
 }
 
 .stage {
-  display: flex;
-  gap: 14px;
   color: var(--text-2);
   opacity: 0.55;
   transition:
     opacity var(--dur-ui) ease,
     color var(--dur-ui) ease;
+}
+
+.stage-btn {
+  display: flex;
+  gap: 14px;
+  padding: 3px 0;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .stage:hover {
+    opacity: 1;
+  }
+
+  .stage-btn:hover .stage-name {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
 }
 
 .stage.is-active {
@@ -259,5 +305,260 @@
 
   .stage-copy .lede {
     font-size: 1.15rem;
+  }
+}
+
+/* ---------- Ask: the pipeline, live, over this page ---------- */
+.ask {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  padding: calc(var(--nav-h) + 48px) 0 96px;
+}
+
+.ask-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.46fr) minmax(0, 0.54fr);
+  gap: clamp(32px, 5vw, 80px);
+  align-items: start;
+  width: 100%;
+}
+
+.ask-text {
+  display: grid;
+  gap: 22px;
+  align-content: start;
+}
+
+.ask .kicker {
+  margin-bottom: 0;
+}
+
+.ask .h2 {
+  font-size: clamp(2.5rem, 4.6vw, 4.5rem);
+}
+
+.ask-sub {
+  max-width: 46ch;
+  color: var(--text-2);
+}
+
+.ask-form {
+  display: flex;
+  gap: 10px;
+}
+
+.ask-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 52px;
+  padding: 0 20px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(241, 238, 231, 0.04);
+  color: var(--on-ink);
+  font: inherit;
+  font-size: 17px;
+  transition: border-color var(--dur-ui) ease;
+}
+
+.ask-input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.ask-input::placeholder {
+  color: var(--on-ink-2);
+}
+
+.ask-input:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+  border-color: transparent;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ask-input:hover {
+    border-color: rgba(241, 238, 231, 0.4);
+  }
+}
+
+.ask-go {
+  min-height: 52px;
+}
+
+.ask-empty {
+  display: grid;
+  gap: 12px;
+}
+
+.ask-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ask-chip {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--on-ink);
+  font-size: 15px;
+  cursor: pointer;
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    border-color var(--dur-ui) ease,
+    color var(--dur-ui) ease;
+}
+
+.ask-chip:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ask-chip:hover {
+    border-color: var(--signal);
+    color: var(--signal);
+  }
+}
+
+.ask-results {
+  display: grid;
+  gap: 0;
+}
+
+.ask-hit {
+  display: grid;
+  gap: 6px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  transition: opacity 160ms ease;
+}
+
+@starting-style {
+  .ask-hit {
+    opacity: 0;
+  }
+}
+
+.ask-hit-head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: var(--on-ink-2);
+  font-size: 13px;
+}
+
+.ask-hit-rank {
+  color: var(--signal);
+}
+
+.ask-hit-score {
+  flex: 0 0 72px;
+  height: 2px;
+  margin-left: auto;
+  background: var(--line);
+}
+
+.ask-hit-score span {
+  display: block;
+  height: 100%;
+  background: var(--signal);
+  transform-origin: left;
+  transition: transform var(--dur-ui) var(--ease-out);
+}
+
+.ask-hit-title {
+  font-weight: 500;
+  font-size: 17px;
+}
+
+.ask-hit-text {
+  color: var(--on-ink-2);
+  font-size: 15px;
+  max-width: 58ch;
+}
+
+.ask-hit-text mark {
+  background: none;
+  color: var(--on-ink);
+  box-shadow: inset 0 -1px 0 var(--signal);
+}
+
+.ask-hit-link {
+  justify-self: start;
+  color: var(--on-ink);
+  font-size: 13px;
+  text-underline-offset: 4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ask-hit-link:hover {
+    color: var(--signal);
+  }
+}
+
+/* The cloud stays put while the results below the question grow. */
+.ask-figure {
+  position: sticky;
+  top: calc(var(--nav-h) + 24px);
+  display: grid;
+  gap: 14px;
+}
+
+.ask-slot {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  max-height: min(70vh, 640px);
+  justify-self: center;
+}
+
+/* Registration marks, like the corners of a drawing sheet. */
+.ask-corner {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: var(--line);
+  border-style: solid;
+  border-width: 0;
+}
+
+.ask-corner:nth-child(1) { top: 0; left: 0; border-top-width: 1px; border-left-width: 1px; }
+.ask-corner:nth-child(2) { top: 0; right: 0; border-top-width: 1px; border-right-width: 1px; }
+.ask-corner:nth-child(3) { bottom: 0; left: 0; border-bottom-width: 1px; border-left-width: 1px; }
+.ask-corner:nth-child(4) { bottom: 0; right: 0; border-bottom-width: 1px; border-right-width: 1px; }
+
+.no-gl .ask-figure {
+  display: none;
+}
+
+@media (orientation: portrait), (max-width: 760px) {
+  .ask {
+    padding-top: calc(var(--nav-h) + 24px);
+  }
+
+  .ask-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ask-figure {
+    position: relative;
+    top: 0;
+    order: -1;
+  }
+
+  .ask-slot {
+    height: 30svh;
+    aspect-ratio: auto;
+  }
+
+  .ask .h2 {
+    font-size: clamp(1.9rem, 7vw, 2.75rem);
+  }
+
+  .ask-form {
+    flex-direction: column;
   }
 }

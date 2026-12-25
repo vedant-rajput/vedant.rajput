@@ -3,6 +3,7 @@ import { flushSync } from "react-dom";
 import { gsap } from "../lib/gsap";
 import { prefersReducedMotion } from "../lib/env";
 import { PROJECTS, type Project } from "../data/content";
+import { clipFor } from "../data/media";
 import Fn from "./Fn";
 
 /* Diagrams drawn from what each repo does. Lines carry a flowing dash on hover. */
@@ -22,6 +23,42 @@ const Node = ({ x, y, w, label, sub }: { x: number; y: number; w: number; label:
 );
 
 const Flow = ({ d }: { d: string }) => <path className="dg-flow" d={d} />;
+
+/*
+  A real recording, when there is one: silent, looping, playing only while on
+  screen, and never on its own under reduced motion.
+*/
+const Clip = ({ src, poster, label }: { src: string; poster?: string; label: string }) => {
+  const ref = useRef<HTMLVideoElement>(null);
+  const reduced = prefersReducedMotion();
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || reduced) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) v.play().catch(() => undefined);
+        else v.pause();
+      },
+      { threshold: 0.35 }
+    );
+    io.observe(v);
+    return () => io.disconnect();
+  }, [reduced]);
+  return (
+    <video
+      ref={ref}
+      className="pcard-clip"
+      src={src}
+      poster={poster}
+      muted
+      loop
+      playsInline
+      preload="metadata"
+      controls={reduced}
+      aria-label={label}
+    />
+  );
+};
 
 const ComplianceDiagram = () => (
   <svg viewBox="0 0 640 300" className="dg" aria-hidden="true">
@@ -159,6 +196,7 @@ const Projects = () => {
         <div className="pstack">
           {PROJECTS.map((p) => {
             const Diagram = DIAGRAMS[p.id];
+            const clip = clipFor(p.id);
             const isOpen = open?.id === p.id;
             return (
               <article className="pcard" key={p.id} aria-labelledby={`p-${p.id}`}>
@@ -208,7 +246,7 @@ const Projects = () => {
                       data-cursor="Open repo"
                       aria-label={`${p.title} on GitHub`}
                     >
-                      <Diagram />
+                      {clip ? <Clip {...clip} label={`Screen recording: ${p.title}`} /> : <Diagram />}
                     </a>
                   </div>
                 </div>

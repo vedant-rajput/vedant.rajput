@@ -1,4 +1,5 @@
 import { TIMELINE } from "../data/content";
+import { PORTRAIT_URL } from "../data/media";
 import Fn from "./Fn";
 
 const LANGUAGES = [
@@ -23,6 +24,16 @@ const About = () => (
 
       <div className="about-grid">
         <div className="about-bio">
+          {PORTRAIT_URL && (
+            <figure className="about-portrait">
+              <div id="portrait-slot" className="portrait-slot">
+                <img src={PORTRAIT_URL} alt="Vedant Rajput" className="portrait-img" loading="lazy" decoding="async" />
+              </div>
+              <figcaption className="mono muted">
+                fig. 04 &nbsp;the same particles, arranged as a photo of me
+              </figcaption>
+            </figure>
+          )}
           <p className="lede" data-reveal>
             I started with research: a hybrid image classifier for brain MRI scans, published at a
             conference in 2023.

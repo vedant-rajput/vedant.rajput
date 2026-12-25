@@ -2,12 +2,15 @@ import { useEffect } from "react";
 import { ScrollTrigger } from "./lib/gsap";
 import { fontsReady } from "./lib/env";
 import { initMagnetic, initReveals, initStaggers, initVelocitySkew } from "./lib/motion";
+import { initLinkTracking } from "./lib/track";
 import Backdrop from "./components/Backdrop";
 import Intro from "./components/Intro";
 import Nav from "./components/Nav";
 import CursorLabel from "./components/CursorLabel";
 import Hero from "./components/Hero";
 import Pipeline from "./components/Pipeline";
+import Ask from "./components/Ask";
+import FnPreview from "./components/FnPreview";
 import CaseProton from "./components/CaseProton";
 import CaseShiftOwl from "./components/CaseShiftOwl";
 import Projects from "./components/Projects";
@@ -17,7 +20,7 @@ import Contact from "./components/Contact";
 
 const App = () => {
   useEffect(() => {
-    const cleanups: (() => void)[] = [];
+    const cleanups: (() => void)[] = [initLinkTracking()];
     let alive = true;
     fontsReady().then(() => {
       if (!alive) return;
@@ -39,10 +42,12 @@ const App = () => {
       <Intro />
       <Nav />
       <CursorLabel />
+      <FnPreview />
       <main id="main">
         <Hero />
         <div className="ink-zone zone-ink" data-ink-zone>
           <Pipeline />
+          <Ask />
           <CaseProton />
         </div>
         <CaseShiftOwl />

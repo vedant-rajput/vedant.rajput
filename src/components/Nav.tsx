@@ -4,6 +4,7 @@ import { copyText } from "../lib/motion";
 
 const LINKS = [
   { href: "#pipeline", label: "How it works" },
+  { href: "#ask", label: "Ask" },
   { href: "#work", label: "Work" },
   { href: "#projects", label: "Projects" },
   { href: "#about", label: "About" },

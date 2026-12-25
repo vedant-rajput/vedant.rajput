@@ -142,16 +142,17 @@ VGG16 transfer learning combined with NADE, a neural density estimator. Two-phas
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"fontFamily": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace", "fontSize": "14px", "lineColor": "#ff4f00", "primaryColor": "#141414", "primaryTextColor": "#f1eee7", "primaryBorderColor": "#141414"}}}%%
 flowchart LR
-  S["scatter<br/>hero"] --> P["pages<br/>ingest"] --> C["chunks<br/>chunk"] --> E["cloud<br/>embed"] --> R["top 8 lit<br/>retrieve"] --> A["−25%<br/>answer"] --> G["grid<br/>case study"] --> M["email<br/>contact"]
+  S["scatter<br/>hero"] --> P["pages<br/>ingest"] --> C["chunks<br/>chunk"] --> E["cloud<br/>embed"] --> R["top 8 lit<br/>retrieve"] --> A["−25%<br/>answer"] --> Q["your question<br/>ask"] --> G["grid<br/>case study"] --> M["email<br/>contact"]
   classDef ink fill:#141414,stroke:#141414,color:#f1eee7
   classDef lit fill:#ff4f00,stroke:#ff4f00,color:#141414
   class S,P,C,E,G,M ink
-  class R,A lit
+  class R,A,Q lit
 ```
 
-- **One draw call, eight formations.** Every particle stores a position for each formation as a vertex attribute. `uStage` picks two, and the vertex shader blends between them with a per-particle delay, so shapes dissolve and re-form rather than cross-fade. [`src/gl/shaders.ts`](src/gl/shaders.ts)
+- **One draw call, ten formations, no 3D library.** Every particle stores a position for each formation as a vertex attribute. `uFrom` and `uTo` pick two, and the vertex shader blends between them with a per-particle delay, so shapes dissolve and re-form rather than cross-fade. It is plain WebGL2: the field only ever needed points and lines, so three.js went, and with it 116 KB of gzipped JavaScript. [`src/gl/ParticleField.ts`](src/gl/ParticleField.ts), [`src/gl/shaders.ts`](src/gl/shaders.ts)
 - **Generated, not loaded.** Pages, chunks and a clustered embedding cloud come from a seeded PRNG. “−25%” and the email address are sampled from canvas-rendered text once the fonts have loaded. [`src/gl/formations.ts`](src/gl/formations.ts)
-- **Retrieval is real geometry.** The query is a point in the cloud. The eight nearest chunk centres light up, with lines drawn to them, and the cloud keeps rotating.
+- **Retrieval is real geometry.** The query is a point in the cloud. The eight nearest chunk centres light up, with lines drawn to them. Drag the cloud to turn it; hover a cluster to name it.
+- **Then you ask it.** Right after the pipeline, a search box ranks your question against the page's own 48 passages with BM25, in the browser: no model, no network, no API key. Each passage lives in one cluster of the cloud, so the clusters your answer came from light up. [`src/lib/search.ts`](src/lib/search.ts), [`src/data/corpus.ts`](src/data/corpus.ts)
 - **Particles respect the ink.** Dark sections arrive as a circular `clip-path` wipe. The same circle is passed to the fragment shader, which repaints particles paper-coloured, pixel by pixel, wherever they cross onto ink. [`src/components/Backdrop.tsx`](src/components/Backdrop.tsx)
 - **Native scroll, no hijacking.** Stage is read from section positions on every GSAP tick, with plateaus so each formation holds before the next. Sticky CSS does the pinning.
 - **Built to degrade.** Reduced motion: no intro, no reveals, formations snap into place. No WebGL: a CSS dot grid, and the email set in type. Phones: about 7,000 particles, capped pixel ratio, and formations rebuilt only when the screen's shape really changes.
@@ -180,17 +181,20 @@ flowchart LR
 | Area | Tools |
 | --- | --- |
 | Core | React 18, TypeScript 5, Vite 5 |
-| Graphics | Three.js with custom GLSL shaders |
+| Graphics | Plain WebGL2 and GLSL, no 3D library |
 | Motion | GSAP: ScrollTrigger, SplitText, ScrambleText, CustomEase. View Transitions for the project dialog |
-| Type | Bricolage Grotesque (variable), Geist, JetBrains Mono |
+| Type | Bricolage Grotesque (variable), Geist, JetBrains Mono, self-hosted through Fontsource |
+| Search | BM25, written for this site, running in the browser |
+| Analytics | Vercel Web Analytics, with five custom events and nothing a visitor types |
 | Styling | Plain CSS on design tokens ([`src/styles/tokens.css`](src/styles/tokens.css)) |
 
 ```text
 src/
-  components/   one file per section, plus the fixed layers (Backdrop, Intro, Nav, CursorLabel)
-  data/         every word and figure on the site (content.ts), skills and where they were used (skills.ts)
-  gl/           the particle field: formations, shaders, renderer
-  lib/          GSAP setup, motion helpers, the intro event bus
+  assets/       optional: portrait.jpg turns on the particle portrait, clips/ holds project recordings
+  components/   one file per section, plus the fixed layers (Backdrop, Intro, Nav, CursorLabel, FnPreview)
+  data/         every word and figure on the site (content.ts), skills (skills.ts), the search corpus (corpus.ts)
+  gl/           the particle field: formations, shaders, renderer, hero lens
+  lib/          GSAP setup, motion helpers, search, analytics, the event buses
   styles/       tokens, base type, one stylesheet per area
 .github/
   assets/       this README's banner, recording, figures and footer

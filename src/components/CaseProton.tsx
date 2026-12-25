@@ -172,7 +172,7 @@ const CaseProton = () => {
             </ol>
           </div>
           <figcaption className="mono muted">
-            fig. 02 &nbsp;illustration of the OCR step, not a Proton drawing
+            fig. 03 &nbsp;illustration of the OCR step, not a Proton drawing
           </figcaption>
         </figure>
 

@@ -24,12 +24,27 @@ export interface Formations {
   grid: Float32Array;
   /** Normalised (width 1), placed every frame onto the email slot. */
   contact: Float32Array;
+  /** Normalised (width 1), placed every frame onto the portrait slot. */
+  portrait: Float32Array;
   rand: Float32Array;
-  hi: Float32Array;
+  /** Per particle: pipeline highlight (0/1), chunk index, topic cluster. */
+  meta: Float32Array;
   /** Query point and the retrieved chunk centres, relative to cloudCenter. */
   query: [number, number, number];
   neighbours: [number, number, number][];
+  /** Embedding cloud, relative to its centre: one point per chunk, six topic clusters. */
+  chunkCentres: [number, number, number][];
+  chunkTopic: number[];
+  topicCentres: [number, number, number][];
+  /** Largest distance of any cloud particle from the centre. */
+  cloudRadius: number;
+  /** Hero text fragments: centre, depth and particle count, for the search lens. */
+  fragments: { x: number; y: number; z: number; len: number }[];
 }
+
+export const TOPICS = 6;
+/** Particles per chunk. */
+export const CHUNK = 128;
 
 /** Deterministic PRNG so formations are identical across resizes. */
 function mulberry32(seed: number) {
@@ -60,7 +75,7 @@ export function pipelineAnchor(view: View) {
 export function buildFormations(
   count: number,
   view: View,
-  text: { answer: Float32Array | null; contact: Float32Array | null }
+  text: { answer: Float32Array | null; contact: Float32Array | null; portrait: Float32Array | null }
 ): Formations {
   const rnd = mulberry32(20261223);
   const anchor = pipelineAnchor(view);
@@ -73,8 +88,10 @@ export function buildFormations(
   const answer = new Float32Array(count * 3);
   const grid = new Float32Array(count * 3);
   const contact = new Float32Array(count * 3);
+  const portrait = new Float32Array(count * 3);
   const rand = new Float32Array(count * 4);
-  const hi = new Float32Array(count);
+  const meta = new Float32Array(count * 3);
+  const fragments: Formations["fragments"] = [];
 
   for (let i = 0; i < count * 4; i++) rand[i] = rnd();
 
@@ -89,6 +106,7 @@ export function buildFormations(
       const cx = (bias - 0.5) * view.w * 1.1;
       const cy = (rnd() - 0.5) * view.h * 1.1;
       const cz = -4 + rnd() * 4.5;
+      fragments.push({ x: cx, y: cy, z: cz, len: Math.min(len, count - i) });
       for (let k = 0; k < len && i < count; k++, i++) {
         scatter[i * 3] = cx + (k - len / 2) * step;
         scatter[i * 3 + 1] = cy;
@@ -138,7 +156,7 @@ export function buildFormations(
   }
 
   /* 2. Chunks: the same text cut into blocks and laid out in a grid. */
-  const C = 128;
+  const C = CHUNK;
   const K = Math.ceil(count / C);
   {
     const cols = view.portrait ? 8 : 12;
@@ -169,7 +187,6 @@ export function buildFormations(
   }
 
   /* 3. Cloud: each chunk collapses to one point in a clustered embedding space. */
-  const TOPICS = 6;
   const topicCentres: [number, number, number][] = [];
   const R = A * 0.3;
   for (let t = 0; t < TOPICS; t++) {
@@ -179,19 +196,29 @@ export function buildFormations(
     topicCentres.push([Math.cos(phi) * r * R, y * R * 0.8, Math.sin(phi) * r * R]);
   }
   const chunkCentres: [number, number, number][] = [];
+  const chunkTopic: number[] = [];
   for (let k = 0; k < K; k++) {
     const t = rnd() < 0.12 ? Math.floor(rnd() * TOPICS) : Math.floor((k / K) * TOPICS);
+    chunkTopic.push(t);
     const c = topicCentres[t];
     const s = A * 0.065;
     chunkCentres.push([c[0] + gaussian(rnd) * s, c[1] + gaussian(rnd) * s, c[2] + gaussian(rnd) * s]);
   }
+  let cloudRadius = 0;
   {
     const s = A * 0.009;
     for (let i = 0; i < count; i++) {
-      const c = chunkCentres[Math.min(K - 1, Math.floor(i / C))];
-      cloud[i * 3] = c[0] + gaussian(rnd) * s;
-      cloud[i * 3 + 1] = c[1] + gaussian(rnd) * s;
-      cloud[i * 3 + 2] = c[2] + gaussian(rnd) * s;
+      const k = Math.min(K - 1, Math.floor(i / C));
+      const c = chunkCentres[k];
+      const x = c[0] + gaussian(rnd) * s;
+      const y = c[1] + gaussian(rnd) * s;
+      const z = c[2] + gaussian(rnd) * s;
+      cloud[i * 3] = x;
+      cloud[i * 3 + 1] = y;
+      cloud[i * 3 + 2] = z;
+      cloudRadius = Math.max(cloudRadius, Math.hypot(x, y, z));
+      meta[i * 3 + 1] = k;
+      meta[i * 3 + 2] = chunkTopic[k];
     }
   }
 
@@ -206,7 +233,7 @@ export function buildFormations(
   ranked.forEach(({ k }) => {
     for (let j = 0; j < C; j++) {
       const i = k * C + j;
-      if (i < count) hi[i] = 1;
+      if (i < count) meta[i * 3] = 1;
     }
   });
 
@@ -244,6 +271,17 @@ export function buildFormations(
   /* 7. Contact: normalised text, positioned on the email slot each frame. */
   placeText(contact, text.contact, count, rnd, { cx: 0, cy: 0, width: 1 });
 
+  /* 9. Portrait: stippled photo, positioned on its slot each frame. One point each. */
+  if (text.portrait && text.portrait.length >= count * 2) {
+    for (let i = 0; i < count; i++) {
+      portrait[i * 3] = text.portrait[i * 2];
+      portrait[i * 3 + 1] = text.portrait[i * 2 + 1];
+      portrait[i * 3 + 2] = (rnd() - 0.5) * 0.02;
+    }
+  } else {
+    portrait.set(grid);
+  }
+
   return {
     scatter,
     pages,
@@ -253,10 +291,16 @@ export function buildFormations(
     answer,
     grid,
     contact,
+    portrait,
     rand,
-    hi,
+    meta,
     query,
     neighbours,
+    chunkCentres,
+    chunkTopic,
+    topicCentres,
+    cloudRadius,
+    fragments,
   };
 }
 
@@ -337,4 +381,69 @@ export function sampleText(lines: string[], fontFamily: string, weight = 700): F
     out[i + 1] = -(raw[i + 1] - midY) / tw;
   }
   return out;
+}
+
+/**
+ * Stipple a photo: one point per particle, placed where the image is dark, so
+ * density follows tone. Normalised like sampleText (width 1, centred). The edges
+ * fade out so the photo's background never draws a hard frame.
+ */
+export function samplePortrait(img: HTMLImageElement, count: number, seed = 7): Float32Array {
+  const W = 220;
+  const H = Math.max(1, Math.round((W * img.naturalHeight) / Math.max(1, img.naturalWidth)));
+  const canvas = document.createElement("canvas");
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx) return new Float32Array();
+  ctx.drawImage(img, 0, 0, W, H);
+  const data = ctx.getImageData(0, 0, W, H).data;
+
+  const weights = new Float32Array(W * H);
+  let total = 0;
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const o = (y * W + x) * 4;
+      const lum = (0.2126 * data[o] + 0.7152 * data[o + 1] + 0.0722 * data[o + 2]) / 255;
+      const alpha = data[o + 3] / 255;
+      // Soft oval vignette so a plain background drops away.
+      const dx = (x / W - 0.5) / 0.5;
+      const dy = (y / H - 0.5) / 0.5;
+      const edge = 1 - smooth01(0.72, 1, Math.hypot(dx, dy * 0.92));
+      // Light tones (a wall, a sky) drop out entirely; shadows carry the most points.
+      const w = Math.pow(smooth01(0.12, 1, 1 - lum), 1.4) * alpha * edge;
+      weights[y * W + x] = w;
+      total += w;
+    }
+  }
+  if (total <= 0) return new Float32Array();
+
+  const cdf = new Float32Array(W * H);
+  let acc = 0;
+  for (let i = 0; i < cdf.length; i++) {
+    acc += weights[i] / total;
+    cdf[i] = acc;
+  }
+  const rnd = mulberry32(seed);
+  const out = new Float32Array(count * 2);
+  for (let i = 0; i < count; i++) {
+    const r = rnd();
+    let lo = 0;
+    let hi = cdf.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (cdf[mid] < r) lo = mid + 1;
+      else hi = mid;
+    }
+    const x = (lo % W) + rnd();
+    const y = Math.floor(lo / W) + rnd();
+    out[i * 2] = x / W - 0.5;
+    out[i * 2 + 1] = -(y - H / 2) / W;
+  }
+  return out;
+}
+
+function smooth01(a: number, b: number, v: number) {
+  const t = Math.min(1, Math.max(0, (v - a) / (b - a)));
+  return t * t * (3 - 2 * t);
 }

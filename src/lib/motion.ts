@@ -1,4 +1,5 @@
 import { gsap, ScrollTrigger, SplitText } from "./gsap";
+import { trackEvent } from "./track";
 import { hasFinePointer, prefersReducedMotion } from "./env";
 
 /**
@@ -171,6 +172,7 @@ export async function copyText(text: string, labelEl: HTMLElement, done = "Copie
   labelEl.dataset.label = original;
   try {
     await navigator.clipboard.writeText(text);
+    trackEvent("email_copied");
   } catch {
     window.location.href = `mailto:${text}`;
     return;
